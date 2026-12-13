@@ -11,7 +11,7 @@ const thankYouMessage = document.getElementById('thank-you-message');
 const successOverlay = document.getElementById('success-overlay');
 const successAudio = document.getElementById('success-audio');
 // !!! PASTE YOUR NEW SCRIPT URL FROM THE DEPLOYMENT HERE !!!
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzAnQPuQmQumQ_DaE1U6iRtRe0ZPseUpHJLF8MzfhhSphrQorwCFnFcLZ7J5FDwn7_PTQ/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwLCaByde6MJip22njQ_nl5JSba1PMeY7LPmFE4b8vX3HD_NapcQlLSlmgS4l3EIKBy/exec';
 
 // NEW: User Agent data collection
 if (document.getElementById('user-agent-field')) {
