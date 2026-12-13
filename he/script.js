@@ -94,25 +94,36 @@ const swiper = new Swiper('.swiper', {
     mousewheel: false,
     rewind: false,
 
+    // --- Fix: allow native vertical scroll inside slide-content ---
+    touchStartPreventDefault: false,
+
     // --- Balanced Swipe Feel Settings ---
-    // These work well with the CSS `touch-action` fix.
     grabCursor: true,   // Shows a "grab" hand cursor on desktop.
     threshold: 10,      // User must drag at least 10px to start a swipe.
     longSwipesRatio: 0.1, // A drag of 10% of the screen width will change the slide.
 
     // --- This is what lets your range slider work correctly ---
-    // It tells Swiper: "Do not start a page swipe if the touch starts on a range slider."
     noSwipingSelector: 'input[type="range"]',
 
-    // --- This keeps your keyboard navigation fix working ---
+    // --- Swiper Event Callbacks ---
     on: {
-        init: updateTabIndex,
-    //    slideChange: updateTabIndex
-    // --- ADD THIS 'slideChange' BLOCK ---
+        init: (swiper) => {
+            updateTabIndex(swiper);
+            // Initial progress bar update will happen after checkRestoreState
+        },
         slideChange: (swiper) => {
+            // Hide onboarding nav overlay on first slide change
+            if (window._onboardingHideNav) window._onboardingHideNav();
             // Instantly scroll the entire window to the top on any slide change.
             window.scrollTo({ top: 0, behavior: 'auto' });
             updateTabIndex(swiper);
+            
+            // Update progress bar
+            updateProgressBar(swiper);
+            
+            // Auto-save slide index
+            saveFormState();
+
             // Check if the new active slide is the LAST slide
             if (swiper.isEnd) {
                 // If so, find its content area and scroll it to the top.
@@ -122,7 +133,6 @@ const swiper = new Swiper('.swiper', {
                 }
             }
         }
-        // --- END OF ADDED BLOCK ---
     }
 });
 /*
@@ -240,8 +250,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Same protection for text inputs and textareas
-    const textInputs = document.querySelectorAll('input[type="text"], textarea');
+    // Same protection for text inputs and textareas (and emails)
+    const textInputs = document.querySelectorAll('input[type="text"], input[type="email"], textarea');
     textInputs.forEach(input => {
         input.classList.add('swiper-no-swiping');
         input.addEventListener('touchstart', function(e) {
@@ -519,6 +529,9 @@ function submitViaIframe(data) {
 
     const showSuccessScreen = () => {
         if (form.style.display !== 'none') {
+            // Clear saved form progress on successful submission
+            localStorage.removeItem('electronic_producers_ct_state');
+            
             form.style.display = 'none';
             successOverlay.style.display = 'flex';
             if (successAudio) {
@@ -548,3 +561,498 @@ function submitViaIframe(data) {
     // The fallback timeout now calls the new success function
     setTimeout(showSuccessScreen, 5000);
 }
+
+// ==================================================================
+// == 6. PROGRESS BAR AND AUTO-SAVE LOGIC FOR V3.0 ==
+// ==================================================================
+
+// Update the progress bar visual filling and text
+function updateProgressBar(swiperInstance) {
+    if (!swiperInstance) return;
+    const totalSlides = swiperInstance.slides.length - 1;
+    const currentSlide = swiperInstance.activeIndex;
+    const percentage = Math.round((currentSlide / totalSlides) * 100);
+    
+    const progressBarFill = document.getElementById('progress-bar-fill');
+    const progressPercentage = document.getElementById('progress-percentage');
+    if (progressBarFill) {
+        progressBarFill.style.width = percentage + '%';
+        
+        // Dynamically change battery fill color based on level
+        if (percentage <= 20) {
+            progressBarFill.style.backgroundColor = '#dc3545'; // Red
+        } else if (percentage <= 50) {
+            progressBarFill.style.backgroundColor = '#ffc107'; // Orange/Yellow
+        } else {
+            progressBarFill.style.backgroundColor = '#28a745'; // Green
+        }
+    }
+    if (progressPercentage) {
+        progressPercentage.innerText = percentage + '% הושלם';
+    }
+}
+
+// Save form state to localStorage
+function saveFormState() {
+    if (!form || !swiper) return;
+    
+    const data = {};
+    const elements = form.elements;
+
+    for (let i = 0; i < elements.length; i++) {
+        const field = elements[i];
+        
+        // Skip fields without name or buttons
+        if (!field.name || field.type === 'button' || field.type === 'submit' || field.id === 'user-agent-field') {
+            continue;
+        }
+
+        if (field.type === 'checkbox') {
+            if (!data[field.name]) {
+                data[field.name] = [];
+            }
+            if (field.checked) {
+                data[field.name].push(field.value);
+            }
+        } 
+        else if (field.type === 'radio') {
+            if (field.checked) {
+                data[field.name] = field.value;
+            }
+        } 
+        else {
+            data[field.name] = field.value;
+        }
+    }
+    
+    // Save state of other text inputs by ID (including those that might be disabled)
+    const extraInputs = {};
+    document.querySelectorAll('.other-text-input').forEach(input => {
+        extraInputs[input.id] = {
+            value: input.value,
+            disabled: input.disabled,
+            hidden: input.classList.contains('hidden')
+        };
+    });
+
+    const state = {
+        formData: data,
+        extraInputs: extraInputs,
+        currentSlide: swiper.activeIndex,
+        timestamp: Date.now()
+    };
+
+    localStorage.setItem('electronic_producers_ct_state', JSON.stringify(state));
+}
+
+// Restore form state from parsed state object
+function restoreFormState(state) {
+    if (!state) return;
+    
+    const { formData, extraInputs, currentSlide } = state;
+
+    // Restore standard form elements
+    const elements = form.elements;
+    for (let i = 0; i < elements.length; i++) {
+        const field = elements[i];
+        if (!field.name) continue;
+
+        if (field.type === 'checkbox') {
+            const savedVals = formData[field.name];
+            if (Array.isArray(savedVals)) {
+                field.checked = savedVals.includes(field.value);
+            }
+        } 
+        else if (field.type === 'radio') {
+            const savedVal = formData[field.name];
+            if (savedVal !== undefined) {
+                field.checked = (field.value === savedVal);
+            }
+        } 
+        else {
+            const savedVal = formData[field.name];
+            if (savedVal !== undefined) {
+                field.value = savedVal;
+            }
+        }
+    }
+
+    // Restore extra inputs (other text boxes)
+    if (extraInputs) {
+        for (const id in extraInputs) {
+            const inputEl = document.getElementById(id);
+            if (inputEl) {
+                inputEl.value = extraInputs[id].value;
+                inputEl.disabled = extraInputs[id].disabled;
+                if (extraInputs[id].hidden) {
+                    inputEl.classList.add('hidden');
+                } else {
+                    inputEl.classList.remove('hidden');
+                }
+            }
+        }
+    }
+
+    // Sync searchable dropdown search input
+    const countryHidden = document.getElementById('q1b');
+    const countrySearch = document.getElementById('country-search');
+    if (countryHidden && countrySearch) {
+        countrySearch.value = countryHidden.value || '';
+    }
+
+    // Trigger change event to let validation/logic run
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    // Go to saved slide index
+    setTimeout(() => {
+        swiper.slideTo(currentSlide, 0);
+        updateProgressBar(swiper);
+    }, 100);
+}
+
+// Check if there is saved state on load and display prompt
+function checkRestoreState() {
+    const savedStateStr = localStorage.getItem('electronic_producers_ct_state');
+    if (!savedStateStr) {
+        // Just init progress bar to 0%
+        updateProgressBar(swiper);
+        return;
+    }
+    
+    try {
+        const state = JSON.parse(savedStateStr);
+        // Show restore modal
+        const restoreModal = document.getElementById('restore-modal');
+        if (restoreModal) {
+            restoreModal.style.display = 'flex';
+            
+            document.getElementById('btn-restore-yes').addEventListener('click', () => {
+                restoreFormState(state);
+                restoreModal.style.display = 'none';
+            });
+            
+            document.getElementById('btn-restore-no').addEventListener('click', () => {
+                localStorage.removeItem('electronic_producers_ct_state');
+                restoreModal.style.display = 'none';
+                updateProgressBar(swiper);
+            });
+        }
+    } catch(e) {
+        console.error("Error parsing saved state:", e);
+        localStorage.removeItem('electronic_producers_ct_state');
+        updateProgressBar(swiper);
+    }
+}
+
+// Reorganize CT slides into two columns (left for text/answers, right for main image)
+function setupCTSplitLayout() {
+    const ctSlides = document.querySelectorAll('.ct-slide');
+    const isMobile = window.innerWidth <= 768;
+
+    ctSlides.forEach(slide => {
+        const slideContent = slide.querySelector('.slide-content');
+        if (!slideContent) return;
+
+        let leftCol = slideContent.querySelector('.ct-left-column');
+        let rightCol = slideContent.querySelector('.ct-right-column');
+        const mainImgLinks = Array.from(slideContent.querySelectorAll('a[data-fancybox]:not(.image-answer-options a)'));
+
+        if (!leftCol || !rightCol) {
+            // First time setup
+            slideContent.classList.add('ct-split-layout');
+
+            leftCol = document.createElement('div');
+            leftCol.className = 'ct-column ct-left-column'; // Text & Answers
+            
+            rightCol = document.createElement('div');
+            rightCol.className = 'ct-column ct-right-column'; // Main Image
+
+            const children = Array.from(slideContent.childNodes);
+            children.forEach(child => {
+                if (mainImgLinks.includes(child)) {
+                    if (child === mainImgLinks[0]) {
+                        rightCol.appendChild(child);
+                    } else {
+                        // Second image (code block)
+                        if (isMobile) {
+                            leftCol.appendChild(child);
+                        } else {
+                            rightCol.appendChild(child);
+                        }
+                    }
+                } else {
+                    leftCol.appendChild(child);
+                }
+            });
+
+            slideContent.innerHTML = '';
+            slideContent.appendChild(rightCol); // Right/Top (main image)
+            slideContent.appendChild(leftCol);  // Left/Bottom (questions & answers)
+        } else {
+            // Already split, handle resize for multiple images
+            if (mainImgLinks.length > 1) {
+                const secondImgLink = mainImgLinks[1];
+                if (isMobile) {
+                    // In mobile, move second image (code block) to left column, under question text but before options
+                    const optionsGrid = leftCol.querySelector('.options, .image-answer-options');
+                    if (optionsGrid && secondImgLink.parentNode !== leftCol) {
+                        leftCol.insertBefore(secondImgLink, optionsGrid);
+                    } else if (!leftCol.contains(secondImgLink)) {
+                        leftCol.appendChild(secondImgLink);
+                    }
+                } else {
+                    // In desktop, move second image to right column, under first image
+                    if (secondImgLink.parentNode !== rightCol) {
+                        rightCol.appendChild(secondImgLink);
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Global list of countries (English names, as required for Google Sheets)
+const countriesList = [
+    "Israel", "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", 
+    "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", 
+    "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", 
+    "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", 
+    "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", 
+    "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", 
+    "Congo, Democratic Republic of the", "Congo, Republic of the", "Costa Rica", 
+    "Cote d'Ivoire", "Croatia", "Cuba", "Cyprus", "Czechia", "Denmark", "Djibouti", 
+    "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", 
+    "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", 
+    "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", 
+    "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", 
+    "Indonesia", "Iran", "Iraq", "Ireland", "Italy", "Jamaica", "Japan", "Jordan", 
+    "Kazakhstan", "Kenya", "Kiribati", "Kosovo", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", 
+    "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", 
+    "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", 
+    "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", 
+    "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", 
+    "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", 
+    "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", 
+    "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", 
+    "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", 
+    "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", 
+    "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", 
+    "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Korea", 
+    "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", 
+    "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", 
+    "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu", 
+    "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", 
+    "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", 
+    "Yemen", "Zambia", "Zimbabwe"
+];
+
+// Initialize custom searchable country select component
+function setupSearchableCountryDropdown() {
+    const container = document.getElementById('country-select-container');
+    const searchInput = document.getElementById('country-search');
+    const optionsWrapper = container ? container.querySelector('.custom-select-options-wrapper') : null;
+    const optionsList = document.getElementById('country-options-list');
+    const hiddenInput = document.getElementById('q1b');
+
+    if (!container || !searchInput || !optionsList || !hiddenInput) return;
+
+    // Detect if RTL / Hebrew (to keep Israel at top)
+    const isRtl = document.documentElement.dir === 'rtl' || document.documentElement.lang === 'he';
+    let sortedCountries;
+    if (isRtl) {
+        // Hebrew: Israel at the top, then alphabetically sorted rest
+        sortedCountries = ["Israel", ...countriesList.filter(c => c !== "Israel").sort()];
+    } else {
+        // English: Everything sorted alphabetically
+        sortedCountries = [...countriesList].sort();
+    }
+
+    function renderOptions(filterText = "") {
+        optionsList.innerHTML = '';
+        const searchVal = filterText.toLowerCase().trim();
+        const filtered = sortedCountries.filter(country => 
+            country.toLowerCase().includes(searchVal)
+        );
+
+        if (filtered.length === 0) {
+            const noResultsLi = document.createElement('li');
+            noResultsLi.className = 'custom-select-option no-results';
+            noResultsLi.innerText = isRtl ? 'אין תוצאות מתאימות' : 'No matching results';
+            optionsList.appendChild(noResultsLi);
+            return;
+        }
+
+        filtered.forEach(country => {
+            const li = document.createElement('li');
+            li.className = 'custom-select-option';
+            if (hiddenInput.value === country) {
+                li.classList.add('selected');
+            }
+            li.innerText = country;
+            li.addEventListener('click', () => {
+                hiddenInput.value = country;
+                searchInput.value = country;
+                
+                // Trigger change event to save the state
+                hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+                hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+                closeDropdown();
+            });
+            optionsList.appendChild(li);
+        });
+    }
+
+    function openDropdown() {
+        container.classList.add('open');
+        optionsWrapper.style.display = 'block';
+        if (typeof swiper !== 'undefined') {
+            swiper.allowTouchMove = false;
+        }
+    }
+
+    function closeDropdown() {
+        container.classList.remove('open');
+        optionsWrapper.style.display = 'none';
+        if (typeof swiper !== 'undefined') {
+            swiper.allowTouchMove = true;
+        }
+    }
+
+    searchInput.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openDropdown();
+        renderOptions(searchInput.value);
+    });
+
+    searchInput.addEventListener('focus', () => {
+        openDropdown();
+    });
+
+    searchInput.addEventListener('input', () => {
+        openDropdown();
+        renderOptions(searchInput.value);
+        
+        const typedVal = searchInput.value.trim().toLowerCase();
+        const matchingCountry = sortedCountries.find(c => c.toLowerCase() === typedVal);
+        if (matchingCountry) {
+            hiddenInput.value = matchingCountry;
+            hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+            hiddenInput.value = '';
+            hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!container.contains(e.target)) {
+            closeDropdown();
+            if (hiddenInput.value) {
+                searchInput.value = hiddenInput.value;
+            } else {
+                searchInput.value = '';
+            }
+        }
+    });
+
+    renderOptions();
+
+    optionsWrapper.addEventListener('touchstart', (e) => {
+        e.stopPropagation();
+    });
+}
+
+// Victory Audio Visibility/Focus Handlers (Page Visibility API - onPause/onResume behavior)
+function handleVisibilityChange() {
+    if (!successAudio) return;
+    const isSuccessActive = successOverlay && successOverlay.style.display === 'flex';
+    if (isSuccessActive) {
+        if (document.hidden) {
+            successAudio.pause();
+        } else {
+            successAudio.play().catch(e => console.error("Audio play failed:", e));
+        }
+    }
+}
+
+document.addEventListener('visibilitychange', handleVisibilityChange);
+window.addEventListener('blur', () => {
+    if (successAudio && successOverlay && successOverlay.style.display === 'flex') {
+        successAudio.pause();
+    }
+});
+window.addEventListener('focus', () => {
+    if (successAudio && successOverlay && successOverlay.style.display === 'flex' && !document.hidden) {
+        successAudio.play().catch(e => console.error("Audio play failed:", e));
+    }
+});
+
+// Setup auto-save event listeners
+form.addEventListener('input', saveFormState);
+form.addEventListener('change', saveFormState);
+
+// Trigger check after DOMContentLoaded / init
+document.addEventListener('DOMContentLoaded', () => {
+    setupCTSplitLayout();
+    setupSearchableCountryDropdown();
+    checkRestoreState();
+});
+
+// Handle resize event dynamically for CT layouts
+window.addEventListener('resize', setupCTSplitLayout);
+
+// === Onboarding overlay logic ===
+(function() {
+    const scrollOverlay = document.getElementById('onboarding-scroll');
+    const navOverlay = document.getElementById('onboarding-nav');
+    if (!scrollOverlay || !navOverlay) return;
+
+    const slide1Content = document.querySelector('#slide-1-onboarding .slide-content');
+    let scrollDone = false;
+    let navDone = false;
+
+    function hideOverlay(el, cb) {
+        el.classList.add('fade-out');
+        setTimeout(() => { el.style.display = 'none'; if (cb) cb(); }, 400);
+    }
+
+    // Phase 1: hide scroll hint on first scroll, show nav hint
+    if (slide1Content) {
+        slide1Content.addEventListener('scroll', function onScroll() {
+            if (scrollDone) return;
+            scrollDone = true;
+            slide1Content.removeEventListener('scroll', onScroll);
+            hideOverlay(scrollOverlay, () => {
+                if (navDone) return;
+                navOverlay.style.display = 'flex';
+            });
+        }, { passive: true });
+    }
+
+    // Also hide scroll hint after 4s if user doesn't scroll (content fits screen)
+    setTimeout(() => {
+        if (!scrollDone) {
+            scrollDone = true;
+            hideOverlay(scrollOverlay, () => {
+                if (navDone) return;
+                navOverlay.style.display = 'flex';
+            });
+        }
+    }, 4000);
+
+    // Phase 2: hide nav hint on slide change
+    document.addEventListener('swiper-slide-changed', () => {
+        if (navDone) return;
+        navDone = true;
+        hideOverlay(navOverlay);
+    });
+
+    // Hook into Swiper slideChange event
+    const origSlideChange = window._onboardingSlideChange;
+    window._onboardingHideNav = function() {
+        if (navDone) return;
+        navDone = true;
+        hideOverlay(navOverlay);
+    };
+})();
