@@ -1015,16 +1015,22 @@
                 <div class="swiper-slide">
                     <div class="slide-content" tabindex="-1">
                         <h2 style="text-align: center;">תודה על השתתפותך!</h2>
-                        <p>אם את/ה רוצה להשתתף בהגרלה לקופון לרכישת מוצרים - הכנס/י כתובת אימייל.</p>
+                        <p>אם את/ה רוצה להשתתף בהגרלה לקופון לרכישת מוצרים, או לקבל עדכון על תוצאות המחקר - הכנס/י כתובת אימייל.</p>
                         <p><strong>בכל מקרה - יש ללחוץ על הכפתור הירוק כדי לשלוח את התשובות.</strong></p>
                         
                         <div class="email-input-container">
                             <input type="email" id="participant-email" name="Participant Email" placeholder="כתובת אימייל (אופציונלי)" autocomplete="email" enterkeyhint="done">
                         </div>
 
-                        <div class="option updates-option">
+                        <div class="opt-in-group">
+                        <div class="option">
+                            <input type="checkbox" id="wants-raffle" name="Wants Raffle" value="Yes">
+                            <label for="wants-raffle">אני מעוניין להשתתף בהגרלה (יש להזין כתובת אימייל)</label>
+                        </div>
+                        <div class="option">
                             <input type="checkbox" id="wants-updates" name="Wants Updates" value="Yes">
                             <label for="wants-updates">אני מעוניין לקבל עדכון על ממצאי המחקר (יש להזין כתובת אימייל)</label>
+                        </div>
                         </div>
                         
                         <button type="submit" id="submit-button">שלח את התשובות</button>
