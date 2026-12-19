@@ -459,6 +459,18 @@ form.addEventListener('submit', (event) => {
 
     // --- If we get here, it was a real submission. ---
     
+    const emailField = document.getElementById('participant-email');
+    if (document.getElementById('wants-updates').checked && !emailField.value.trim()) {
+        formStatus.innerText = 'כדי לקבל עדכון על ממצאי המחקר, יש להזין כתובת אימייל.';
+        formStatus.style.color = 'red';
+        emailField.focus();
+        return;
+    }
+    formStatus.innerText = '';
+
+    document.getElementById('device-info-field').value =
+        `screen ${screen.width}x${screen.height}, window ${window.innerWidth}x${window.innerHeight}, touch ${navigator.maxTouchPoints > 0 ? 'yes' : 'no'}`;
+
     // Prepare the data from the "Other" fields first.
     prepareDataForSubmission();
 

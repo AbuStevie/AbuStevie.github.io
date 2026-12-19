@@ -1021,6 +1021,11 @@
                         <div class="email-input-container">
                             <input type="email" id="participant-email" name="Participant Email" placeholder="Email address (optional)" autocomplete="email" enterkeyhint="done">
                         </div>
+
+                        <div class="option updates-option">
+                            <input type="checkbox" id="wants-updates" name="Wants Updates" value="Yes">
+                            <label for="wants-updates">I would like to receive an update on the research findings (an email address is required)</label>
+                        </div>
                         
                         <button type="submit" id="submit-button">Submit All Responses</button>
                         
@@ -1045,6 +1050,8 @@
         
         <!-- NEW: Hidden field for User Agent string -->
         <input type="hidden" name="User Agent" id="user-agent-field">
+
+        <input type="hidden" name="Device Info" id="device-info-field">
 
 
     </form>
