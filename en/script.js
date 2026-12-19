@@ -460,8 +460,8 @@ form.addEventListener('submit', (event) => {
     // --- If we get here, it was a real submission. ---
     
     const emailField = document.getElementById('participant-email');
-    if (document.getElementById('wants-updates').checked && !emailField.value.trim()) {
-        formStatus.innerText = 'To receive an update on the research findings, please enter your email address.';
+    if (document.querySelector('.opt-in-group input:checked') && !emailField.value.trim()) {
+        formStatus.innerText = 'To join the raffle or receive an update, please enter your email address.';
         formStatus.style.color = 'red';
         emailField.focus();
         return;

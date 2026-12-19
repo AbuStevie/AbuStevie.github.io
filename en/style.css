@@ -995,6 +995,7 @@ textarea {
     background-color: transparent;
     text-align: center;
 }
-.updates-option {
-    justify-content: center;
+.opt-in-group {
+    width: fit-content;
+    margin: 0 auto;
 }
