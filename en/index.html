@@ -86,7 +86,7 @@
                         <input type="number" id="q1" name="Q01 Age" placeholder="Age" inputmode="numeric" min="1" max="120" enterkeyhint="next">
                         
                         <p></p>
-                        <label for="q1b" class="question-label">2. What is your country of origin?</label>
+                        <label for="q1b" class="question-label">2. Which country do you live in?</label>
                         <div class="custom-select-container" id="country-select-container">
                             <div class="custom-select-trigger">
                                 <input type="text" id="country-search" class="custom-select-search" placeholder="Select country..." autocomplete="off">
@@ -122,10 +122,6 @@
                                 <label for="q3a">High School</label>
                             </div>
                             <div class="option">
-                                <input type="checkbox" id="q3b" name="Q04 Education" value="Undergraduate Student">
-                                <label for="q3b">Undergraduate Student</label>
-                            </div>
-                            <div class="option">
                                 <input type="checkbox" id="q3c" name="Q04 Education" value="Sound/Production College">
                                 <label for="q3c">Sound/Production College</label>
                             </div>
@@ -157,6 +153,10 @@
                         <div class="options-group checkbox-other-group">
                             <!-- Note: All checkboxes have the same 'name' -->
                             <div class="option">
+                                <input type="checkbox" id="q4none" name="Q05 Musical Education" value="No formal education">
+                                <label for="q4none">I have no formal education</label>
+                            </div>
+                            <div class="option">
                                 <input type="checkbox" id="q4a" name="Q05 Musical Education" value="Conservatory Studies">
                                 <label for="q4a">Conservatory Studies</label>
                             </div>
@@ -185,7 +185,7 @@
                  <!-- SLIDE 5 Q06 + Q07 + Q08 -->
                 <div class="swiper-slide has-range-slider">
                     <div class="slide-content" tabindex="-1">
-                        <label for="q05_slider" class="question-label">6. Do you play a musical instrument?</label>
+                        <label for="q05_slider" class="question-label">6. What is your level of proficiency with musical instruments?</label>
                         
                         <div class="range-slider-container">
                             <!-- The actual slider input -->
@@ -213,7 +213,7 @@
                             
                             <!-- The labels for min and max -->
                             <div class="range-labels">
-                                <span>No</span>  <!-- Left label for LTR -->
+                                <span>Low level</span>  <!-- Left label for LTR -->
                                 <span>High level</span>  <!-- Right label for LTR -->
                             </div>
                         </div>
@@ -293,15 +293,17 @@
                         <label class="question-label">9. What is the main DAW software you use?</label>
                         <div class="options-group radio-other-group">
                             <div class="option"><input type="radio" id="q8a" name="Q09 DAW Preference" value="Ableton Live"><label for="q8a">Ableton Live</label></div>
-                            <div class="option"><input type="radio" id="q8b" name="Q09 DAW Preference" value="FL Studio"><label for="q8b">FL Studio</label></div>
-                            <div class="option"><input type="radio" id="q8c" name="Q09 DAW Preference" value="Cubase"><label for="q8c">Cubase</label></div>
-                            <div class="option"><input type="radio" id="q8d" name="Q09 DAW Preference" value="Logic Pro"><label for="q8d">Logic Pro</label></div>
-                            <div class="option"><input type="radio" id="q8e" name="Q09 DAW Preference" value="Pro Tools"><label for="q8e">Pro Tools</label></div>
-                            <div class="option"><input type="radio" id="q8f" name="Q09 DAW Preference" value="Studio One"><label for="q8f">Studio One</label></div>
-                            <div class="option"><input type="radio" id="q8g" name="Q09 DAW Preference" value="GarageBand"><label for="q8g">GarageBand</label></div>
-                            <div class="option"><input type="radio" id="q8h" name="Q09 DAW Preference" value="Reaper"><label for="q8h">Reaper</label></div>
-                            <div class="option"><input type="radio" id="q8i" name="Q09 DAW Preference" value="Bitwig Studio"><label for="q8i">Bitwig Studio</label></div>
-                            <div class="option"><input type="radio" id="q8j" name="Q09 DAW Preference" value="Other"><label for="q8j">Other:</label><input type="text" id="q8_radio_other_text" class="other-text-input hidden" placeholder="Please specify..."></div>
+                            <div class="option"><input type="radio" id="q8b" name="Q09 DAW Preference" value="ACE Studio"><label for="q8b">ACE Studio</label></div>
+                            <div class="option"><input type="radio" id="q8c" name="Q09 DAW Preference" value="Bitwig Studio"><label for="q8c">Bitwig Studio</label></div>
+                            <div class="option"><input type="radio" id="q8d" name="Q09 DAW Preference" value="Cubase"><label for="q8d">Cubase</label></div>
+                            <div class="option"><input type="radio" id="q8e" name="Q09 DAW Preference" value="FL Studio"><label for="q8e">FL Studio</label></div>
+                            <div class="option"><input type="radio" id="q8f" name="Q09 DAW Preference" value="GarageBand"><label for="q8f">GarageBand</label></div>
+                            <div class="option"><input type="radio" id="q8g" name="Q09 DAW Preference" value="Logic Pro"><label for="q8g">Logic Pro</label></div>
+                            <div class="option"><input type="radio" id="q8h" name="Q09 DAW Preference" value="Pro Tools"><label for="q8h">Pro Tools</label></div>
+                            <div class="option"><input type="radio" id="q8i" name="Q09 DAW Preference" value="Reaper"><label for="q8i">Reaper</label></div>
+                            <div class="option"><input type="radio" id="q8j" name="Q09 DAW Preference" value="Studio One"><label for="q8j">Studio One</label></div>
+                            <div class="option"><input type="radio" id="q8k" name="Q09 DAW Preference" value="Suno"><label for="q8k">Suno</label></div>
+                            <div class="option"><input type="radio" id="q8other" name="Q09 DAW Preference" value="Other"><label for="q8other">Other:</label><input type="text" id="q8_radio_other_text" class="other-text-input hidden" placeholder="Please specify..."></div>
                         </div>
                     </div>
                 </div>
@@ -363,7 +365,7 @@
                 <!-- SLIDE 10 Q14 + Q15 + Q16 -->
                 <div class="swiper-slide has-range-slider">
                     <div class="slide-content" tabindex="-1">
-                        <label for="q13_slider" class="question-label">14. Do you earn a living from music production?</label>
+                        <label for="q13_slider" class="question-label">14. To what extent do you earn a living from music production?</label>
                         
                         <div class="range-slider-container">
                             <!-- The actual slider input -->
@@ -391,7 +393,7 @@
                             
                             <!-- The labels for min and max -->
                             <div class="range-labels">
-                                <span>No</span>  <!-- Left label for LTR -->
+                                <span>Not at all</span>  <!-- Left label for LTR -->
                                 <span>Main livelihood</span>  <!-- Right label for LTR -->
                             </div>
                         </div>
@@ -403,7 +405,7 @@
                         </div>
                         <p></p>
 
-                        <label for="q15_slider" class="question-label">16. Have your tracks accumulated a high number of plays/streams?</label>
+                        <label for="q15_slider" class="question-label">16. How many plays/streams have your tracks accumulated in total?</label>
                         
                         <div class="range-slider-container">
                             <!-- The actual slider input -->
@@ -431,8 +433,9 @@
                             
                             <!-- The labels for min and max -->
                             <div class="range-labels">
-                                <span>No</span>  <!-- Left label for LTR -->
+                                <span>0</span>  <!-- Left label for LTR -->
                                 <span>Over 1,000,000</span>  <!-- Right label for LTR -->
+                                <span class="range-mid">100,000</span>
                             </div>
                         </div>
 
@@ -496,7 +499,7 @@
                 <!-- SLIDE 13 Q20 + Q21  -->
                 <div class="swiper-slide has-range-slider">
                     <div class="slide-content" tabindex="-1">
-                        <label for="q19_slider" class="question-label">20. Do you have programming (computer science) experience?</label>
+                        <label for="q19_slider" class="question-label">20. What is your level of experience in (computer) programming?</label>
                         
                         <div class="range-slider-container">
                             <!-- The actual slider input -->
@@ -524,18 +527,18 @@
                             
                             <!-- The labels for min and max -->
                             <div class="range-labels">
-                                <span>No</span>  <!-- Left label for LTR -->
+                                <span>No programming experience</span>  <!-- Left label for LTR -->
                                 <span>Extensive experience</span>  <!-- Right label for LTR -->
                             </div>
                         </div>
                         <p></p>
 
-                        <label class="question-label">21. PC / Mac?</label>
+                        <label class="question-label">21. Which platform is your work environment installed on?</label>
                         <div class="options-group radio-other-group">
                             <div class="option"><input type="radio" id="q20a" name="Q21 PC Mac" value="PC"><label for="q20a">PC</label></div>
                             <div class="option"><input type="radio" id="q20b" name="Q21 PC Mac" value="Mac"><label for="q20b">Mac</label></div>
-                            <div class="option"><input type="radio" id="q20c" name="Q21 PC Mac" value="Both"><label for="q20c">Both</label></div>
-                            
+                            <div class="option"><input type="radio" id="q20c" name="Q21 PC Mac" value="iPhone"><label for="q20c">iPhone</label></div>
+                            <div class="option"><input type="radio" id="q20d" name="Q21 PC Mac" value="Android"><label for="q20d">Android</label></div>
                             <div class="option"><input type="radio" id="q20j" name="Q21 PC Mac" value="Other"><label for="q20j">Other:</label><input type="text" id="q20_radio_other_text" class="other-text-input hidden" placeholder="Please specify..."></div>
                         </div>
                     </div>
