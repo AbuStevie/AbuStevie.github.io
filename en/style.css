@@ -999,3 +999,6 @@ textarea {
     width: fit-content;
     margin: 0 auto;
 }
+
+.range-labels { position: relative; }
+.range-mid { position: absolute; left: 50%; transform: translateX(-50%); }

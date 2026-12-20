@@ -86,7 +86,7 @@
                         <input type="number" id="q1" name="Q01 Age" placeholder="גיל" inputmode="numeric" min="1" max="120" enterkeyhint="next">
                         
                         <p></p>
-                        <label for="q1b" class="question-label">2. מהי ארץ מוצאך?</label>
+                        <label for="q1b" class="question-label">2. באיזו מדינה את\ה מתגורר?</label>
                         <div class="custom-select-container" id="country-select-container">
                             <div class="custom-select-trigger">
                                 <input type="text" id="country-search" class="custom-select-search" placeholder="הקלד לחיפוש מדינה..." autocomplete="off">
@@ -122,10 +122,6 @@
                                 <label for="q3a">תיכון</label>
                             </div>
                             <div class="option">
-                                <input type="checkbox" id="q3b" name="Q04 Education" value="Undergraduate Student">
-                                <label for="q3b">במהלך תואר ראשון</label>
-                            </div>
-                            <div class="option">
                                 <input type="checkbox" id="q3c" name="Q04 Education" value="Sound/Production College">
                                 <label for="q3c">מכללה לסאונד / הפקה</label>
                             </div>
@@ -157,6 +153,10 @@
                         <div class="options-group checkbox-other-group">
                             <!-- Note: All checkboxes have the same 'name' -->
                             <div class="option">
+                                <input type="checkbox" id="q4none" name="Q05 Musical Education" value="No formal education">
+                                <label for="q4none">אין לי השכלה רשמית</label>
+                            </div>
+                            <div class="option">
                                 <input type="checkbox" id="q4a" name="Q05 Musical Education" value="Conservatory Studies">
                                 <label for="q4a">לימודים בקונסרבטוריון</label>
                             </div>
@@ -185,7 +185,7 @@
                 <!-- SLIDE 5 Q06 + Q07 + Q08 -->
                 <div class="swiper-slide has-range-slider">
                     <div class="slide-content" tabindex="-1">
-                        <label for="q05_slider" class="question-label">6. האם מנגנ/ת בכלי נגינה?</label>
+                        <label for="q05_slider" class="question-label">6. מה מידת השליטה שלך בכלי נגינה?</label>
                         
                         <div class="range-slider-container">
                             <!-- The actual slider input -->
@@ -214,7 +214,7 @@
                             <!-- The labels for min and max -->
                             <div class="range-labels">
                                 <span>ברמה גבוהה</span>  <!-- Left label for RTL -->
-                                <span>לא</span>  <!-- Right label for RTL -->
+                                <span>ברמה נמוכה</span>  <!-- Right label for RTL -->
                             </div>
                         </div>
                         
@@ -293,15 +293,17 @@
                         <label class="question-label">9. מהי תוכנת ה-DAW העיקרית בה את/ה משתמש/ת?</label>
                         <div class="options-group radio-other-group">
                             <div class="option"><input type="radio" id="q8a" name="Q09 DAW Preference" value="Ableton Live"><label for="q8a">Ableton Live</label></div>
-                            <div class="option"><input type="radio" id="q8b" name="Q09 DAW Preference" value="FL Studio"><label for="q8b">FL Studio</label></div>
-                            <div class="option"><input type="radio" id="q8c" name="Q09 DAW Preference" value="Cubase"><label for="q8c">Cubase</label></div>
-                            <div class="option"><input type="radio" id="q8d" name="Q09 DAW Preference" value="Logic Pro"><label for="q8d">Logic Pro</label></div>
-                            <div class="option"><input type="radio" id="q8e" name="Q09 DAW Preference" value="Pro Tools"><label for="q8e">Pro Tools</label></div>
-                            <div class="option"><input type="radio" id="q8f" name="Q09 DAW Preference" value="Studio One"><label for="q8f">Studio One</label></div>
-                            <div class="option"><input type="radio" id="q8g" name="Q09 DAW Preference" value="GarageBand"><label for="q8g">GarageBand</label></div>
-                            <div class="option"><input type="radio" id="q8h" name="Q09 DAW Preference" value="Reaper"><label for="q8h">Reaper</label></div>
-                            <div class="option"><input type="radio" id="q8i" name="Q09 DAW Preference" value="Bitwig Studio"><label for="q8i">Bitwig Studio</label></div>
-                            <div class="option"><input type="radio" id="q8j" name="Q09 DAW Preference" value="Other"><label for="q8j">אחר:</label><input type="text" id="q8_radio_other_text" class="other-text-input hidden" placeholder="נא לפרט..."></div>
+                            <div class="option"><input type="radio" id="q8b" name="Q09 DAW Preference" value="ACE Studio"><label for="q8b">ACE Studio</label></div>
+                            <div class="option"><input type="radio" id="q8c" name="Q09 DAW Preference" value="Bitwig Studio"><label for="q8c">Bitwig Studio</label></div>
+                            <div class="option"><input type="radio" id="q8d" name="Q09 DAW Preference" value="Cubase"><label for="q8d">Cubase</label></div>
+                            <div class="option"><input type="radio" id="q8e" name="Q09 DAW Preference" value="FL Studio"><label for="q8e">FL Studio</label></div>
+                            <div class="option"><input type="radio" id="q8f" name="Q09 DAW Preference" value="GarageBand"><label for="q8f">GarageBand</label></div>
+                            <div class="option"><input type="radio" id="q8g" name="Q09 DAW Preference" value="Logic Pro"><label for="q8g">Logic Pro</label></div>
+                            <div class="option"><input type="radio" id="q8h" name="Q09 DAW Preference" value="Pro Tools"><label for="q8h">Pro Tools</label></div>
+                            <div class="option"><input type="radio" id="q8i" name="Q09 DAW Preference" value="Reaper"><label for="q8i">Reaper</label></div>
+                            <div class="option"><input type="radio" id="q8j" name="Q09 DAW Preference" value="Studio One"><label for="q8j">Studio One</label></div>
+                            <div class="option"><input type="radio" id="q8k" name="Q09 DAW Preference" value="Suno"><label for="q8k">Suno</label></div>
+                            <div class="option"><input type="radio" id="q8other" name="Q09 DAW Preference" value="Other"><label for="q8other">אחר:</label><input type="text" id="q8_radio_other_text" class="other-text-input hidden" placeholder="נא לפרט..."></div>
                         </div>
                     </div>
                 </div>
@@ -363,7 +365,7 @@
                 <!-- SLIDE 10 Q14 + Q15 + Q16 -->
                 <div class="swiper-slide has-range-slider">
                     <div class="slide-content" tabindex="-1">
-                        <label for="q13_slider" class="question-label">14. האם את/ה מתפרנס/ת מהפקה מוזיקלית?</label>
+                        <label for="q13_slider" class="question-label">14. באיזו מידה את\ה מתפרנס\ת מהפקה מוזיקלית?</label>
                         
                         <div class="range-slider-container">
                             <!-- The actual slider input -->
@@ -392,7 +394,7 @@
                             <!-- The labels for min and max -->
                             <div class="range-labels">
                                 <span>פרנסה עיקרית</span>  <!-- Left label for RTL -->
-                                <span>לא</span>  <!-- Right label for RTL -->
+                                <span>כלל לא</span>  <!-- Right label for RTL -->
                             </div>
                         </div>
                         
@@ -403,7 +405,7 @@
                         </div>
                         <p></p>
 
-                        <label for="q15_slider" class="question-label">16. האם הקטעים שלך זכו להרבה השמעות במצטבר?</label>
+                        <label for="q15_slider" class="question-label">16. לכמה השמעות זכו הקטעים שלך במצטבר?</label>
                         
                         <div class="range-slider-container">
                             <!-- The actual slider input -->
@@ -432,7 +434,8 @@
                             <!-- The labels for min and max -->
                             <div class="range-labels">
                                 <span>מעל 1,000,000</span>  <!-- Left label for RTL -->
-                                <span>לא</span>  <!-- Right label for RTL -->
+                                <span>0</span>  <!-- Right label for RTL -->
+                                <span class="range-mid">100,000</span>
                             </div>
                         </div>
 
@@ -496,7 +499,7 @@
                 <!-- SLIDE 13 Q20 + Q21  -->
                 <div class="swiper-slide has-range-slider">
                     <div class="slide-content" tabindex="-1">
-                        <label for="q19_slider" class="question-label">20. האם יש לך נסיון בתכנות (מחשבים)?</label>
+                        <label for="q19_slider" class="question-label">20. מה מידת הנסיון שלך בתכנות (מחשבים)?</label>
                         
                         <div class="range-slider-container">
                             <!-- The actual slider input -->
@@ -525,17 +528,17 @@
                             <!-- The labels for min and max -->
                             <div class="range-labels">
                                 <span>נסיון רב</span>  <!-- Left label for RTL -->
-                                <span>לא</span>  <!-- Right label for RTL -->
+                                <span>אין נסיון בתכנות</span>  <!-- Right label for RTL -->
                             </div>
                         </div>
                         <p></p>
 
-                        <label class="question-label">21. PC / Mac ?</label>
+                        <label class="question-label">21. על איזה פלטפורמה מותקנת סביבת העבודה שלך?</label>
                         <div class="options-group radio-other-group">
-                            <div class="option"><input type="radio" id="q20a" name="Q21 PC Mac" value="PC"><label for="q20a">פיסי</label></div>
-                            <div class="option"><input type="radio" id="q20b" name="Q21 PC Mac" value="Mac"><label for="q20b">מק</label></div>
-                            <div class="option"><input type="radio" id="q20c" name="Q21 PC Mac" value="Both"><label for="q20c">שניהם</label></div>
-                            
+                            <div class="option"><input type="radio" id="q20a" name="Q21 PC Mac" value="PC"><label for="q20a">PC</label></div>
+                            <div class="option"><input type="radio" id="q20b" name="Q21 PC Mac" value="Mac"><label for="q20b">Mac</label></div>
+                            <div class="option"><input type="radio" id="q20c" name="Q21 PC Mac" value="iPhone"><label for="q20c">iPhone</label></div>
+                            <div class="option"><input type="radio" id="q20d" name="Q21 PC Mac" value="Android"><label for="q20d">Android</label></div>
                             <div class="option"><input type="radio" id="q20j" name="Q21 PC Mac" value="Other"><label for="q20j">אחר:</label><input type="text" id="q20_radio_other_text" class="other-text-input hidden" placeholder="נא לפרט..."></div>
                         </div>
                     </div>
